@@ -30,9 +30,9 @@ Task A: Python predictive modelling of Microsoft (MSFT) daily stock prices.
 
 ## How to run
 
-1. Click the **Open In Colab** badge above (or open `CW2_TaskA_Phase1.ipynb` in Google Colab).
+1. Open `CW2_TaskA_Phase1.ipynb` in Google Colab
 2. Choose **Runtime → Run all**.
-3. Cell 1 installs `yfinance` and prints the package versions. This needs internet access.
+3. Cell 1 installs `yfinance` and prints the package versions (This needs internet access)
 4. Cell 2 loads the saved snapshot from this repository, so no new download from Yahoo Finance happens, and the results stay the same. It should print `Loaded snapshot from GitHub.`
 
 The notebook reads the snapshot through `GITHUB_BASE_URL` in Cell 2, which points to the `cw2_outputs/` folder of this repository. Do not delete or re-download the data files: the report depends on this one snapshot.
