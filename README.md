@@ -1,135 +1,174 @@
 # Microsoft Stock Price Forecasting
 
-**University of Westminster**  
-**Module:** 6BUIS017W – CRM & CM with Business Intelligence  
+**University of Westminster | 6BUIS017W — CRM & CM with Business Intelligence**  
 **Coursework 2:** Predictive Modelling and Change Management in Financial Technology  
 **Student ID:** w2054873
 
----
+## Project Overview
 
-## 1. Project Overview
+Task A investigates whether historical technical indicators can predict Microsoft's next-trading-day adjusted closing price. Linear Regression and Random Forest Regression are compared against a naïve baseline to assess whether model complexity provides practical forecasting value.
 
-This project investigates whether historical technical indicators can predict Microsoft's (MSFT) next-trading-day adjusted closing price.
-
-Linear Regression and Random Forest Regression are compared against a naïve baseline to determine whether additional model complexity provides meaningful forecasting value.
-
-## 2. Dataset
+## Dataset
 
 | Item | Description |
 |---|---|
-| Data source | Yahoo Finance via yfinance |
-| Stock ticker | MSFT |
-| Extraction date | 6 December 2026, 02:06 UTC |
-| Study period | 1 January 2021 – 31 December 2025 |
-| Actual trading dates | 4 January 2021 – 31 December 2025 |
+| Source | Yahoo Finance via yfinance |
+| Ticker | MSFT |
+| Extraction time | 2026-12-06 02:06 UTC |
+| Study period | 1 January 2021–31 December 2025 |
+| Observed trading dates | 4 January 2021–31 December 2025 |
 | Price field | Adjusted Close (USD) |
 | Raw observations | 1,255 |
-| Missing observations | None in recorded price fields |
-| Corporate actions | 20 dividend payments and no stock splits |
+| Missing values | 0 |
+| Duplicate dates | 0 |
+| Corporate actions | 20 dividends; no stock splits |
 | Indicator-ready observations | 1,206 |
 | Modelling observations | 1,205 |
-| Prediction target | Next trading day's adjusted closing price |
+| Target | Next-trading-day adjusted closing price |
 
-The original dataset is stored as a frozen snapshot to ensure reproducibility. Non-trading days are not artificially inserted or filled.
+Non-trading days are not filled or inserted. Initial observations without sufficient indicator history and the final observation without a next-day target are excluded. The frozen dataset is retained to ensure reproducibility.
 
-Initial observations without sufficient indicator history and the final observation without a next-day target are excluded.
+## Coursework Coverage
 
-## 3. Coursework Coverage
+| Section | Implementation |
+|---|---|
+| A1 | Five-year price trend, volatility, drawdown, annual performance and return distribution |
+| A2 | MA20, EMA20, MA50 and RSI14 calculations, validation and sample data |
+| A3 | Chronological training and testing split with leakage prevention |
+| A4 | Linear Regression using MA20 and MA50, with supplementary OLS and Ridge hyperparameter tuning |
+| A5 | Actual versus predicted prices, MAE, RMSE, R², naïve baseline and tuned-model evaluation |
+| A6 | Fitted intercept, coefficients and regression equation |
+| A7 | Random Forest using four indicators, hyperparameter tuning and model comparison |
 
-| Section | Implementation | Marks |
-|---|---|---:|
-| A1 | Historical price visualisation and risk analysis | 7 |
-| A2 | Technical indicator calculation and validation | 15 |
-| A3 | Chronological training and testing split | 10 |
-| A4 | Linear Regression model | 10 |
-| A5 | Prediction, evaluation and baseline comparison | 10 |
-| A6 | Regression equation and coefficient interpretation | 8 |
-| A7 | Random Forest training, tuning and comparison | 15 |
-| **Total** | | **75** |
-
-## 4. Technical Indicators
+## Technical Indicators
 
 | Indicator | Description |
 |---|---|
-| MA20 | 20-day simple moving average |
-| EMA20 | 20-day exponential moving average |
-| MA50 | 50-day simple moving average |
-| RSI14 | 14-day relative strength index |
+| MA20 | 20-day Simple Moving Average |
+| EMA20 | 20-day Exponential Moving Average |
+| MA50 | 50-day Simple Moving Average |
+| RSI14 | 14-day Relative Strength Index |
 
-All indicators are calculated using information available on or before the prediction date.
+All indicators are calculated using current and historical observations without incorporating future prices.
 
-## 5. Predictive Models
+## Training and Testing
 
-### Naïve Baseline
+| Dataset | Observations | Target period |
+|---|---:|---|
+| Training | 955 (79.25%) | March 2021–December 2024 |
+| Testing | 250 (20.75%) | January–December 2025 |
 
-Predicts that the next trading day's price will equal the current trading day's price.
+The dataset is split chronologically using a target-date cutoff of 1 January 2025. Random splitting is avoided to preserve temporal order.
+
+## Models
+
+- Naïve baseline
+- Ordinary Least Squares Linear Regression
+- Hyperparameter-tuned Linear Regression
+- Hyperparameter-tuned Ridge Regression
+- Hyperparameter-tuned Random Forest Regression
+
+The original Linear Regression uses MA20 and MA50. Random Forest uses MA20, EMA20, MA50 and RSI14.
+
+## Hyperparameter Tuning
+
+All tuning experiments use five-fold expanding-window TimeSeriesSplit cross-validation with a one-observation gap. Hyperparameters are selected using mean validation MAE without using the final test dataset.
 
 ### Linear Regression
 
-Uses MA20 and MA50 to estimate the next trading day's adjusted closing price.
+| Hyperparameter | Values tested | Selected value |
+|---|---|---|
+| fit_intercept | True, False | False |
+
+- Configurations tested: 2
+- Validation fits: 10
+- Best validation MAE: $10.9006
+
+### Ridge Regression
+
+| Hyperparameter | Values tested | Selected value |
+|---|---|---|
+| alpha | 0.001, 0.01, 0.1, 1, 10, 100, 1000 | 0.001 |
+
+StandardScaler is incorporated into a pipeline to prevent preprocessing leakage during cross-validation.
+
+- Configurations tested: 7
+- Validation fits: 35
+- Best validation MAE: $11.2489
 
 ### Random Forest Regression
 
-Uses MA20, EMA20, MA50 and RSI14 to capture potential non-linear relationships between historical indicators and future prices.
+| Hyperparameter | Values tested | Selected value |
+|---|---|---|
+| max_depth | 5, 10, None | 10 |
+| min_samples_leaf | 1, 5, 10 | 5 |
+| max_features | 1.0, sqrt | 1.0 |
+| n_estimators | Fixed at 200 | 200 |
+| random_state | Fixed at 42 | 42 |
 
-The Random Forest configuration includes:
+- Configurations tested: 18
+- Validation fits: 90
+- Best validation MAE: $18.6421
 
-- 200 decision trees
-- Random seed of 42
-- 18 hyperparameter configurations
-- Five-fold time-series cross-validation
-- One-observation validation gap
-- Hyperparameter selection based on MAE
-- Training-only hyperparameter tuning
+### Tuning Summary
 
-## 6. Training and Testing Strategy
+| Model | Configurations | Validation fits |
+|---|---:|---:|
+| Linear Regression | 2 | 10 |
+| Ridge Regression | 7 | 35 |
+| Random Forest | 18 | 90 |
+| Total | 27 | 135 |
 
-- Training period: target dates before 2025.
-- Testing period: target dates during 2025.
-- Chronological splitting rather than random shuffling.
-- Identical final test dates across the primary models.
-- No use of the final test period for hyperparameter tuning.
+The total excludes final model refits and separate feature experiments.
 
-## 7. Evaluation Metrics
+## Final Test Performance
 
-| Metric | Purpose |
-|---|---|
-| MAE | Measures the average absolute prediction error |
-| RMSE | Places greater emphasis on large prediction errors |
-| R² | Measures performance relative to a constant-mean benchmark |
-| Directional accuracy | Measures how often the predicted price direction is correct |
+All five forecasting approaches are evaluated on the same 250 target dates in 2025.
 
-MAE, RMSE and R² are the primary coursework evaluation metrics. Directional accuracy provides additional business insight.
+| Model | MAE (USD) | RMSE (USD) | R² |
+|---|---:|---:|---:|
+| Naïve baseline | 4.4716 | 6.4727 | 0.9836 |
+| Original Linear Regression | 11.5591 | 15.2520 | 0.9088 |
+| Tuned Linear Regression | 11.5796 | 15.4139 | 0.9068 |
+| Tuned Ridge Regression | 11.5596 | 15.2523 | 0.9088 |
+| Tuned Random Forest | 41.9471 | 50.9427 | -0.0175 |
 
-## 8. Additional Experiments
+The naïve baseline outperforms all trained models. Linear Regression tuning improves validation MAE by approximately 3.10% but slightly worsens test performance. Ridge Regression produces nearly identical results to the original Linear Regression.
 
-The notebook includes experiments investigating:
+Random Forest struggles to extrapolate beyond its training target range, with 145 of the 250 test targets exceeding the maximum training target.
 
-- Closing price versus adjusted closing price.
-- Different moving average window lengths.
-- Different RSI window lengths.
-- Data leakage caused by centred moving averages.
-- Two-indicator versus four-indicator model performance.
-- Linear Regression versus Random Forest using comparable feature sets.
-- Random Forest hyperparameter sensitivity.
+## Additional Experiments
+
+The notebook includes supplementary investigations into:
+
+- Adjusted versus unadjusted closing prices.
+- Moving-average window lengths.
+- RSI sensitivity.
+- Centred versus trailing moving averages and data leakage.
+- Two versus four explanatory variables.
+- Linear and Ridge Regression hyperparameter tuning.
 - Monthly forecasting errors.
 - Signed prediction errors.
-- Directional accuracy and extreme forecasting errors.
+- Directional accuracy.
+- Extreme forecasting errors.
 
-These experiments help assess whether additional indicators and model complexity provide practical forecasting benefits.
+These experiments provide further insight into feature selection, model behaviour and financial forecasting reliability.
 
-## 9. Repository Structure
+## Business Implications
+
+The findings demonstrate that greater model complexity and hyperparameter tuning do not necessarily improve financial forecasting performance.
+
+Financial organisations should prioritise appropriate benchmarking, independent validation, feature selection, continuous model monitoring and human oversight before deploying predictive technologies for investment decisions.
+
+## Repository Structure
 
 ```text
 cw2-msft-prediction_2054873/
-│
 ├── CW2_TaskA_Complete_Pinned.ipynb
 ├── requirements.txt
 ├── README.md
-│
 └── cw2_outputs/
     ├── requirements.txt
-    │
     ├── data/
     │   ├── MSFT_raw.csv
     │   ├── extraction_info.txt
@@ -137,6 +176,10 @@ cw2-msft-prediction_2054873/
     │   ├── MSFT_model_data.csv
     │   ├── split_summary.csv
     │   ├── linear_coefficients.csv
+    │   ├── linear_tuning.csv
+    │   ├── ridge_tuning.csv
+    │   ├── linear_tuning_comparison.csv
+    │   ├── linear_tuning_predictions.csv
     │   ├── rf_tuning.csv
     │   ├── model_comparison.csv
     │   ├── feature_experiments.csv
@@ -145,88 +188,96 @@ cw2-msft-prediction_2054873/
     │   ├── test_predictions.csv
     │   ├── model_metadata.json
     │   └── environment_freeze.txt
-    │
     └── figures/
-        └── Figures 1–17 (.png)
+        └── Main figures 1–19
 ```
 
-The structure represents the intended completed repository after executing the notebook and uploading the generated outputs.
+## Generated Figures
 
-## 10. Software Requirements
+| Figure | Description |
+|---|---|
+| 1 | Five-year adjusted closing price |
+| 2 | Rolling volatility |
+| 3 | Drawdown analysis |
+| 4 | Annual return and volatility |
+| 5 | Daily return distribution |
+| 6 | Technical indicators |
+| 7 | MA20 versus EMA20 |
+| 8 | Correlation analysis |
+| 9 | Chronological training and testing split |
+| 10 | Linear Regression and baseline predictions |
+| 11 | Random Forest hyperparameter tuning |
+| 12 | Random Forest predictions |
+| 13 | Original model prediction comparison |
+| 14 | Original model performance comparison |
+| 15 | Feature selection experiments |
+| 16 | Monthly forecasting errors |
+| 17 | Signed prediction errors |
+| 18 | Linear and Ridge hyperparameter tuning |
+| 19 | Supplementary tuned linear model predictions |
+
+## Reproducibility
+
+The notebook uses a frozen historical dataset, pinned package versions and a fixed random seed.
+
+The exported model_metadata.json records:
+
+- Random seed.
+- Python and package versions.
+- Dataset extraction timestamp.
+- Training and testing cutoff date.
+- Training and testing sample sizes.
+- Random Forest settings.
+- Linear Regression hyperparameter grid and selected settings.
+- Ridge Regression hyperparameter grid and selected settings.
+- Cross-validation configuration.
+- Selected linear model validation MAE.
+
+The environment_freeze.txt file records the installed package environment.
+
+## Dependencies
 
 | Package | Version |
 |---|---|
-| NumPy | 2.4.6 |
+| Python | 3.13.18 |
+| numpy | 2.4.6 |
 | pandas | 2.2.3 |
-| Matplotlib | 3.10.0 |
+| matplotlib | 3.10.0 |
 | scikit-learn | 1.6.1 |
 | yfinance | 0.2.66 |
 
-**Random seed:** 42
+Random seed: **42**
 
-Package versions are pinned in `requirements.txt`. The notebook also records the Python runtime and installed dependencies.
+Python is the recorded execution version. Python itself and indirect dependencies are not strictly locked.
 
-## 11. How to Run
-
-### Option 1: Google Colab
+## How to Run
 
 1. Open the notebook in Google Colab.
-2. Start a fresh runtime.
-3. Select Runtime → Run all.
-4. Allow dependency installation and model training to finish.
-5. Review the generated results and visualisations.
-6. Download the generated output archive.
+2. Select Runtime → Run all.
+3. Allow the required packages to install.
+4. Restart the runtime and run all cells again if requested by the version checks.
+5. Confirm that the frozen dataset is loaded from the local data folder or GitHub.
+6. Allow the model training, hyperparameter tuning and additional experiments to complete.
+7. Run the final export cell.
+8. Download the automatically generated cw2_outputs.zip archive.
 
-### Option 2: Local Environment
+The archive contains the generated datasets, figures, model results and reproducibility records.
 
-Clone the repository:
+## Limitations
 
-```bash
-git clone https://github.com/Dewdahara/cw2-msft-prediction_2054873.git
-cd cw2-msft-prediction_2054873
-```
+- The analysis focuses on a single company and one final test year.
+- Historical technical indicators cannot anticipate all market events.
+- Moving averages may lag sudden price changes.
+- Random Forest cannot extrapolate beyond its historical training target range.
+- Highly correlated indicators may affect coefficient interpretation.
+- Retrospectively adjusted prices limit strict point-in-time interpretation.
+- Forecasting accuracy does not establish trading profitability.
+- Transaction costs and investment returns are not modelled.
 
-Install the required packages in a compatible Python environment:
+The forecasts are intended for academic analysis and do not constitute investment advice.
 
-```bash
-pip install -r requirements.txt
-```
+## Data Source
 
-Open and execute the notebook using Jupyter or another compatible notebook environment.
+Yahoo Finance — [Microsoft Historical Data](https://finance.yahoo.com/quote/MSFT/history/).
 
-## 12. Reproducibility
-
-The following measures support reproducibility:
-
-- Frozen historical dataset.
-- Recorded data extraction timestamp.
-- Fixed random seed.
-- Pinned primary package versions.
-- Recorded environment dependencies.
-- Chronological training and testing periods.
-- Training-only hyperparameter tuning.
-- Saved model predictions and evaluation metrics.
-- Exported figures and model metadata.
-
-The notebook loads the original dataset snapshot from GitHub rather than downloading updated market prices.
-
-## 13. Limitations
-
-- Historical stock prices do not guarantee future performance.
-- Technical indicators may react slowly to sudden market changes.
-- Random Forest has limited ability to extrapolate beyond historical training prices.
-- External economic and company-specific information is not included.
-- Retrospectively adjusted prices may differ from information available in real time.
-- Forecasting accuracy does not necessarily translate into profitable trading decisions.
-- Transaction costs and trading profitability are not evaluated.
-
-The models are intended for educational analysis and financial decision-support research rather than automated investment decisions.
-
-## 14. Data Source
-
-- [Yahoo Finance – Microsoft Historical Data](https://finance.yahoo.com/quote/MSFT/history/)
-- [yfinance Documentation](https://ranaroussi.github.io/yfinance/)
-
----
-
-*Developed for academic purposes as part of the University of Westminster 6BUIS017W Coursework 2 assessment.*
+Accessed on 6 December 2026 through yfinance.
