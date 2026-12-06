@@ -8,6 +8,8 @@
   "yfinance": "0.2.66",
   "extraction_time": "2026-12-06 02:06 UTC",
   "cutoff_target_date": "2025-01-01",
+  "training_rows": 955,
+  "test_rows": 250,
   "rf_settings": {
     "bootstrap": true,
     "ccp_alpha": 0.0,
@@ -28,6 +30,49 @@
     "verbose": 0,
     "warm_start": false
   },
-  "training_rows": 955,
-  "test_rows": 250
+  "linear_tuning": {
+    "features": [
+      "MA20",
+      "MA50"
+    ],
+    "parameter_grid": {
+      "fit_intercept": [
+        true,
+        false
+      ]
+    },
+    "best_params": {
+      "fit_intercept": false
+    },
+    "validation_mae": 10.900591484964826
+  },
+  "ridge_tuning": {
+    "features": [
+      "MA20",
+      "MA50"
+    ],
+    "parameter_grid": {
+      "ridge__alpha": [
+        0.001,
+        0.01,
+        0.1,
+        1,
+        10,
+        100,
+        1000
+      ]
+    },
+    "best_params": {
+      "ridge__alpha": 0.001
+    },
+    "validation_mae": 11.248927328430643,
+    "preprocessing": "StandardScaler"
+  },
+  "tuning_validation": {
+    "method": "TimeSeriesSplit",
+    "n_splits": 5,
+    "gap": 1,
+    "selection_metric": "MAE",
+    "training_data_only": true
+  }
 }
