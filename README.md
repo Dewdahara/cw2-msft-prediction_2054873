@@ -5,8 +5,6 @@ University of Westminster | Individual coursework: Predictive Modelling and Chan
 **Student ID:** 20231474
 **UOW:** w2054873
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dewdahara/cw2-msft-prediction_2054873/blob/main/CW2_TaskA_Phase1.ipynb)
-
 ## What this repository contains
 
 Task A: Python predictive modelling of Microsoft (MSFT) daily stock prices.
