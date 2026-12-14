@@ -1,0 +1,6 @@
+Experiment,Validation MAE
+Original untuned RF,19.084707954838596
+Original tuned RF,18.642055160157884
+Selected features - untuned,16.671961935463198
+Expanded tuning - four indicators,18.642055160157884
+Expanded tuning - two indicators,16.634848161805355

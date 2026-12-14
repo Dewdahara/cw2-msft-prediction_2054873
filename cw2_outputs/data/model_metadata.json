@@ -74,5 +74,272 @@
     "gap": 1,
     "selection_metric": "MAE",
     "training_data_only": true
+  },
+  "feature_combination_experiment": {
+    "indicators": [
+      "MA20",
+      "EMA20",
+      "MA50",
+      "RSI14"
+    ],
+    "feature_combinations": 15,
+    "total_configurations": 30,
+    "validation_fits": 150,
+    "best_results": [
+      {
+        "Model": "Linear Regression",
+        "Features": "MA20 + EMA20 + RSI14",
+        "Number of features": 3,
+        "Mean validation MAE": 4.952764076957116,
+        "Fold SD": 0.6464094027898442,
+        "Fold 1": 6.202937733840104,
+        "Fold 2": 4.810846077606218,
+        "Fold 3": 4.330022823027256,
+        "Fold 4": 4.725529467931092,
+        "Fold 5": 4.694484282380911,
+        "Rank": 1
+      },
+      {
+        "Model": "Random Forest",
+        "Features": "EMA20 + RSI14",
+        "Number of features": 2,
+        "Mean validation MAE": 16.671961935463198,
+        "Fold SD": 15.247765607931733,
+        "Fold 1": 10.752516807700102,
+        "Fold 2": 6.1616068191048505,
+        "Fold 3": 6.314812273709279,
+        "Fold 4": 46.66247718379185,
+        "Fold 5": 13.468396593009908,
+        "Rank": 1
+      }
+    ]
+  },
+  "expanded_rf_tuning": {
+    "parameter_grid": {
+      "n_estimators": [
+        100,
+        200,
+        300
+      ],
+      "max_depth": [
+        5,
+        10,
+        null
+      ],
+      "min_samples_leaf": [
+        1,
+        5,
+        10
+      ],
+      "max_features": [
+        1.0,
+        "sqrt"
+      ]
+    },
+    "total_configurations": 108,
+    "validation_fits": 540,
+    "feature_sets": {
+      "Four indicators": {
+        "features": [
+          "MA20",
+          "EMA20",
+          "MA50",
+          "RSI14"
+        ],
+        "best_params": {
+          "max_depth": 10,
+          "max_features": 1.0,
+          "min_samples_leaf": 5,
+          "n_estimators": 200
+        },
+        "validation_mae": 18.642055160157884
+      },
+      "Two indicators": {
+        "features": [
+          "EMA20",
+          "RSI14"
+        ],
+        "best_params": {
+          "max_depth": null,
+          "max_features": 1.0,
+          "min_samples_leaf": 1,
+          "n_estimators": 300
+        },
+        "validation_mae": 16.634848161805355
+      }
+    }
+  },
+  "price_change_experiment": {
+    "target": "Next-day adjusted close minus current adjusted close",
+    "forecast_method": "Current adjusted close plus predicted change",
+    "models": {
+      "Linear Regression": {
+        "features": [
+          "MA20",
+          "EMA20",
+          "RSI14"
+        ],
+        "parameters": {
+          "copy_X": true,
+          "fit_intercept": true,
+          "n_jobs": null,
+          "positive": false
+        }
+      },
+      "Random Forest": {
+        "features": [
+          "EMA20",
+          "RSI14"
+        ],
+        "parameters": {
+          "bootstrap": true,
+          "ccp_alpha": 0.0,
+          "criterion": "squared_error",
+          "max_depth": null,
+          "max_features": 1.0,
+          "max_leaf_nodes": null,
+          "max_samples": null,
+          "min_impurity_decrease": 0.0,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "min_weight_fraction_leaf": 0.0,
+          "monotonic_cst": null,
+          "n_estimators": 300,
+          "n_jobs": 1,
+          "oob_score": false,
+          "random_state": 42,
+          "verbose": 0,
+          "warm_start": false
+        }
+      }
+    },
+    "validation_results": [
+      {
+        "Model": "Naive",
+        "Target": "Zero price change",
+        "Mean validation MAE": 3.9472309232507854,
+        "Fold SD": 0.3603845263909806,
+        "Fold 1": 4.610190241591736,
+        "Fold 2": 3.9662184805240277,
+        "Fold 3": 3.572207084991645,
+        "Fold 4": 3.6894485185731134,
+        "Fold 5": 3.898090290573405
+      },
+      {
+        "Model": "Linear Regression",
+        "Target": "Price change",
+        "Mean validation MAE": 4.052339209125057,
+        "Fold SD": 0.44893933402398717,
+        "Fold 1": 4.911334655873403,
+        "Fold 2": 3.991937267609753,
+        "Fold 3": 3.5970990237285045,
+        "Fold 4": 3.87737024188206,
+        "Fold 5": 3.8839548565315667
+      },
+      {
+        "Model": "Linear Regression",
+        "Target": "Absolute price",
+        "Mean validation MAE": 4.952764076957116,
+        "Fold SD": 0.6464094027898442,
+        "Fold 1": 6.202937733840104,
+        "Fold 2": 4.810846077606218,
+        "Fold 3": 4.330022823027256,
+        "Fold 4": 4.725529467931092,
+        "Fold 5": 4.694484282380911
+      },
+      {
+        "Model": "Random Forest",
+        "Target": "Price change",
+        "Mean validation MAE": 5.33159659101378,
+        "Fold SD": 1.052937357902543,
+        "Fold 1": 6.001484984072001,
+        "Fold 2": 4.83146687537619,
+        "Fold 3": 3.8758657596995976,
+        "Fold 4": 6.948874914461212,
+        "Fold 5": 5.000290421459907
+      },
+      {
+        "Model": "Random Forest",
+        "Target": "Absolute price",
+        "Mean validation MAE": 16.634848161805355,
+        "Fold SD": 15.137413339076804,
+        "Fold 1": 10.842270428479596,
+        "Fold 2": 6.16163092271337,
+        "Fold 3": 6.3464005258748095,
+        "Fold 4": 46.4051214062193,
+        "Fold 5": 13.418817525739692
+      }
+    ]
+  },
+  "final_test_evaluation": {
+    "test_observations": 250,
+    "models_evaluated": 9,
+    "best_model": "Naive",
+    "results": [
+      {
+        "Model": "Naive",
+        "MAE (USD)": 4.471599487304688,
+        "RMSE (USD)": 6.472732810473275,
+        "R2": 0.9835735683787681,
+        "MAE improvement vs naive (%)": 0.0
+      },
+      {
+        "Model": "Linear Regression - Price change",
+        "MAE (USD)": 4.485810046364502,
+        "RMSE (USD)": 6.475644062175352,
+        "R2": 0.9835587887693545,
+        "MAE improvement vs naive (%)": -0.31779588266256376
+      },
+      {
+        "Model": "Selected Linear Regression",
+        "MAE (USD)": 5.72951519022377,
+        "RMSE (USD)": 7.9546078529524955,
+        "R2": 0.975191219345556,
+        "MAE improvement vs naive (%)": -28.131224777407482
+      },
+      {
+        "Model": "Random Forest - Price change",
+        "MAE (USD)": 5.962410134480794,
+        "RMSE (USD)": 7.657066365131305,
+        "R2": 0.9770124497010284,
+        "MAE improvement vs naive (%)": -33.33953882517129
+      },
+      {
+        "Model": "Original Linear Regression",
+        "MAE (USD)": 11.559100073823206,
+        "RMSE (USD)": 15.25199890024019,
+        "R2": 0.9087944218512626,
+        "MAE improvement vs naive (%)": -158.5003443765622
+      },
+      {
+        "Model": "Tuned Ridge",
+        "MAE (USD)": 11.55956260878307,
+        "RMSE (USD)": 15.252257022027107,
+        "R2": 0.9087913347351182,
+        "MAE improvement vs naive (%)": -158.5106882135086
+      },
+      {
+        "Model": "Tuned Linear Regression",
+        "MAE (USD)": 11.579586557418049,
+        "RMSE (USD)": 15.413895460795784,
+        "R2": 0.9068478917334529,
+        "MAE improvement vs naive (%)": -158.958491034218
+      },
+      {
+        "Model": "Selected Random Forest",
+        "MAE (USD)": 39.25310726684571,
+        "RMSE (USD)": 47.98743302754791,
+        "R2": 0.09713481205103547,
+        "MAE improvement vs naive (%)": -777.8314645193326
+      },
+      {
+        "Model": "Original Random Forest",
+        "MAE (USD)": 41.94710976671887,
+        "RMSE (USD)": 50.94271685975225,
+        "R2": -0.017494512939240314,
+        "MAE improvement vs naive (%)": -838.0784188255423
+      }
+    ],
+    "exploratory_evaluation": true
   }
 }
